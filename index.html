@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CƠN LỐC VỀ LÀNG & LỐI MÒN KÝ ỨC - GAME LAUNCHER</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="game_sync.js"></script>
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: radial-gradient(circle at 50% 20%, #0f172a 0%, #020617 75%, #000000 100%);
+        }
+        .title-font {
+            font-family: 'Cinzel', serif;
+        }
+        .card-glow {
+            transition: all 0.25s ease-out;
+        }
+        .card-glow:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 32px -8px rgba(56, 189, 248, 0.25);
+            border-color: rgba(56, 189, 248, 0.6);
+        }
+        .card-glow-amber:hover {
+            box-shadow: 0 16px 32px -8px rgba(245, 158, 11, 0.25);
+            border-color: rgba(245, 158, 11, 0.6);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-100 flex flex-col items-center justify-between p-4 sm:p-8 select-none">
+
+    <!-- Header Banner -->
+    <header class="text-center max-w-3xl my-4 sm:my-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/10 border border-sky-400/30 text-sky-300 text-xs font-semibold mb-3">
+            <span>✨</span> TRÒ CHƠI DI SẢN VĂN HÓA CƠ TU
+        </div>
+        <h1 class="title-font text-2xl sm:text-4xl md:text-5xl font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-100 to-amber-300 drop-shadow-md">
+            CƠN LỐC VỀ LÀNG
+        </h1>
+        <p class="title-font text-sm sm:text-lg text-amber-300/80 tracking-widest mt-1">
+            LỐI MÒN KÝ ỨC — BẢNG ĐIỀU KHIỂN & KHỞI CHẠY
+        </p>
+    </header>
+
+    <!-- Main Container -->
+    <main class="w-full max-w-4xl flex flex-col gap-6">
+
+        <!-- Device Mode Selector Card (Launcher Menu) -->
+        <div class="p-4 sm:p-5 rounded-3xl bg-slate-900/85 border border-cyan-400/35 backdrop-blur-md shadow-xl flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-2xl">
+                    🎮
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-cyan-200">Chọn Thiết Bị Điều Khiển</h3>
+                    <p id="launcherDeviceDesc" class="text-xs text-slate-400 mt-0.5">Chọn giao diện phù hợp cho Điện Thoại hoặc Máy Tính.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <button id="btnLauncherMobile" type="button" onclick="selectLauncherDevice('mobile')"
+                    class="px-4 py-2 rounded-xl text-xs font-bold border border-cyan-400/50 bg-slate-800/80 text-cyan-200 hover:bg-cyan-500/20 transition cursor-pointer">
+                    📱 Điện Thoại (Mobile)
+                </button>
+                <button id="btnLauncherPC" type="button" onclick="selectLauncherDevice('pc')"
+                    class="px-4 py-2 rounded-xl text-xs font-bold border border-amber-400/50 bg-slate-800/80 text-amber-200 hover:bg-amber-500/20 transition cursor-pointer">
+                    🖥️ Máy Tính (PC)
+                </button>
+            </div>
+        </div>
+
+        <!-- Live Player Status Card -->
+        <div class="p-4 sm:p-5 rounded-3xl bg-slate-900/80 border border-white/10 backdrop-blur-md shadow-xl flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-2xl">
+                    🏹
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                        Tiến Trình Nhân Vật: An K'hin
+                        <span id="saveStatusBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">Đã Đồng Bộ</span>
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Dữ liệu được lưu trữ tự động xuyên suốt giữa Sảnh và các Thử Thách.</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4 sm:gap-6">
+                <!-- Mora -->
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🪙</span>
+                    <div>
+                        <div class="text-[10px] text-amber-200/80 font-bold">MORA</div>
+                        <div id="statMora" class="text-base sm:text-lg font-black text-amber-300">0</div>
+                    </div>
+                </div>
+                <!-- Cay Neu Fragments -->
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🎋</span>
+                    <div>
+                        <div class="text-[10px] text-sky-200/80 font-bold">MẢNH NÊU</div>
+                        <div id="statRuoi" class="text-base sm:text-lg font-black text-sky-300">0 / 4</div>
+                    </div>
+                </div>
+                <!-- Codex Progress -->
+                <button type="button" onclick="window.CulturalCodexUI && CulturalCodexUI.open()" class="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-amber-500/10 border border-amber-400/30 hover:bg-amber-500/20 transition cursor-pointer" title="Mở Sổ Tay Di Sản Văn Hóa Cơ Tu [C]">
+                    <span class="text-lg">📜</span>
+                    <div class="text-left">
+                        <div class="text-[10px] text-amber-200/80 font-bold">SỔ TAY [C]</div>
+                        <div id="statCodex" class="text-sm font-black text-amber-300">0 / 24</div>
+                    </div>
+                </button>
+                <!-- Reset Button -->
+                <button onclick="resetProgress()" class="px-3 py-1.5 rounded-xl text-xs text-rose-300 bg-rose-500/10 border border-rose-400/30 hover:bg-rose-500/20 transition">
+                    🔄 Đặt lại
+                </button>
+            </div>
+        </div>
+
+        <!-- PRIMARY CALL TO ACTION: SẢNH CHÍNH (LOBBY) -->
+        <a href="lobby.html" class="group relative overflow-hidden p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-amber-950/60 via-slate-900 to-slate-950 border-2 border-amber-400/50 hover:border-amber-400 shadow-2xl card-glow-amber cursor-pointer flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-5">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500 to-yellow-600 flex items-center justify-center text-3xl shadow-lg group-hover:scale-110 transition duration-300">
+                    🏛️
+                </div>
+                <div>
+                    <div class="inline-block px-2.5 py-0.5 rounded-md bg-amber-400/20 text-amber-300 text-[11px] font-bold mb-1">
+                        ĐỀ XUẤT CHO NGƯỜI CHƠI
+                    </div>
+                    <h2 class="title-font text-xl sm:text-2xl font-bold text-amber-200 group-hover:text-amber-100 transition">
+                        VÀO SẢNH CHÍNH (LOBBY)
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl">
+                        Khám phá Buôn Làng Cơ Tu, Hồ Nước Ngầm, Nhà Gươl linh thiêng, tiệm hỗ trợ trang bị và bước vào các cánh cổng thử thách.
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 px-5 py-3 rounded-2xl bg-amber-500 text-slate-950 font-bold text-sm tracking-wide shadow-lg group-hover:bg-amber-400 transition shrink-0">
+                <span>VÀO SẢNH</span>
+                <span class="group-hover:translate-x-1 transition">➔</span>
+            </div>
+        </a>
+
+        <!-- MINIGAMES GRID -->
+        <div>
+            <div class="flex items-center justify-between mb-3 px-1">
+                <h3 class="title-font text-base sm:text-lg font-bold text-slate-200 flex items-center gap-2">
+                    <span>⚔️</span> CÁC THỬ THÁCH ĐỘC LẬP (MINIGAMES)
+                </h3>
+                <span class="text-xs text-slate-400">Chơi trực tiếp từng màn</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Minigame 1 -->
+                <a href="minigame1.html" class="p-4 sm:p-5 rounded-2xl bg-slate-900/70 border border-slate-700/60 card-glow flex items-start gap-3.5 group">
+                    <div class="w-11 h-11 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition">
+                        🏃
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-sm font-bold text-sky-200 group-hover:text-sky-100">Thử Thách 1: Thoát Hiểm Bóng Tối</h4>
+                            <span id="badgeM1" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">⚪ Chưa</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1">Metroidvania 4 Phase, Lướt [E], Trượt [S], Đỡ đòn [X], Boss Mưa Bom Bóng Ma.</p>
+                        <div class="mt-2 text-[10px] text-sky-300 font-semibold flex items-center gap-1">
+                            <span>Phần thưởng: +50 Mora &amp; Mảnh Nêu 1</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Minigame 2 -->
+                <a href="minigame2.html" class="p-4 sm:p-5 rounded-2xl bg-slate-900/70 border border-slate-700/60 card-glow flex items-start gap-3.5 group">
+                    <div class="w-11 h-11 rounded-xl bg-teal-500/20 border border-teal-400/30 flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition">
+                        🚣
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-sm font-bold text-teal-200 group-hover:text-teal-100">Thử Thách 2: Vượt Thác Sông Tranh</h4>
+                            <span id="badgeM2" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">⚪ Chưa</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1">Hộ tống Bè Tre Cơ Tu 800m, Nỏ săn, Tên lửa [Q], Giáo cận chiến, Bẫy neo bè.</p>
+                        <div class="mt-2 text-[10px] text-teal-300 font-semibold flex items-center gap-1">
+                            <span>Phần thưởng: +120 Mora &amp; Mảnh Nêu 2</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Minigame 3 -->
+                <a href="minigame3.html" class="p-4 sm:p-5 rounded-2xl bg-slate-900/70 border border-slate-700/60 card-glow flex items-start gap-3.5 group">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition">
+                        🏹
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-sm font-bold text-amber-200 group-hover:text-amber-100">Thử Thách 3: Bảo Vệ Cây Nêu K'tu</h4>
+                            <span id="badgeM3" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">⚪ Chưa</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1">Bố trí 4 loại bẫy chiến thuật, thủ 4 đợt quái lửa Yang Pla, Boss khổng lồ 600 HP.</p>
+                        <div class="mt-2 text-[10px] text-amber-300 font-semibold flex items-center gap-1">
+                            <span>Phần thưởng: +150 Mora &amp; Mảnh Nêu 3</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Minigame 4 -->
+                <a href="minigame4.html" class="p-4 sm:p-5 rounded-2xl bg-slate-900/70 border border-slate-700/60 card-glow flex items-start gap-3.5 group">
+                    <div class="w-11 h-11 rounded-xl bg-purple-500/20 border border-purple-400/30 flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition">
+                        🌌
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-sm font-bold text-purple-200 group-hover:text-purple-100">Thử Thách 4: Mê Cung Đom Đóm</h4>
+                            <span id="badgeM4" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">⚪ Chưa</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1">Mê cung đá bazan 2.5D, Quái săn mồi Wendigo gạc hươu, Đỡ đòn [X] gây choáng 3s, La bàn cổ.</p>
+                        <div class="mt-2 text-[10px] text-purple-300 font-semibold flex items-center gap-1">
+                            <span>Phần thưởng: +180 Mora &amp; Mảnh Nêu 4</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- STORY CHAPTERS -->
+        <div class="pt-2">
+            <h3 class="title-font text-xs sm:text-sm font-bold text-slate-400 tracking-wider mb-2 px-1">
+                CÁC PHIÊN BẢN CỐT TRUYỆN KHÁC
+            </h3>
+            <div class="flex flex-wrap gap-3">
+                <a href="chap0.html" class="px-4 py-2 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-slate-600 text-xs text-slate-300 hover:text-white transition flex items-center gap-2">
+                    <span>📖</span> Chương 0: Khởi Đầu Ký Ức (chap0.html)
+                </a>
+                <a href="chap1.html" class="px-4 py-2 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-slate-600 text-xs text-slate-300 hover:text-white transition flex items-center gap-2">
+                    <span>📜</span> Chương 1: Bản Gốc Nguyên Khối (chap1.html)
+                </a>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center text-slate-500 text-xs my-4">
+        Game K'Tu — Bản quyền thuộc về Dự án Di sản Văn hóa Cơ Tu © 2026.
+    </footer>
+
+    <script>
+        function updateStatsUI() {
+            if (!window.GameSync) return;
+            const state = window.GameSync.load();
+            const flags = state.flags || {};
+
+            document.getElementById('statMora').textContent = state.mora || 0;
+            const completedCount = [flags.miniGame1Completed, flags.miniGame2Completed, flags.miniGame3Completed, flags.miniGame4Completed].filter(Boolean).length;
+            const neuCount = Math.max(completedCount, Math.min(4, Number(state.ruoiFragments) || 0));
+            document.getElementById('statRuoi').textContent = `${Math.min(4, neuCount)} / 4`;
+
+            const codexEl = document.getElementById('statCodex');
+            if (codexEl && typeof window.GameSync.getCodexStats === 'function') {
+                const cs = window.GameSync.getCodexStats();
+                codexEl.textContent = `${cs.unlockedCount} / ${cs.total}`;
+            }
+
+            setCompletedBadge('badgeM1', flags.miniGame1Completed);
+            setCompletedBadge('badgeM2', flags.miniGame2Completed);
+            setCompletedBadge('badgeM3', flags.miniGame3Completed);
+            setCompletedBadge('badgeM4', flags.miniGame4Completed);
+        }
+
+        function setCompletedBadge(elId, completed) {
+            const el = document.getElementById(elId);
+            if (!el) return;
+            if (completed) {
+                el.textContent = '🟢 ĐÃ XONG';
+                el.className = 'text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-bold';
+            } else {
+                el.textContent = '⚪ Chưa';
+                el.className = 'text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400';
+            }
+        }
+
+        function resetProgress() {
+            if (confirm("Bạn có chắc chắn muốn đặt lại toàn bộ tiến trình chơi về ban đầu và quay về Chương 0 không?")) {
+                if (window.GameSync) {
+                    window.GameSync.resetAll(true);
+                } else {
+                    try {
+                        localStorage.clear();
+                        sessionStorage.clear();
+                    } catch(e) {}
+                    window.location.href = 'chap0.html';
+                }
+            }
+        }
+
+        function selectLauncherDevice(mode) {
+            if (window.GameSync && typeof window.GameSync.setDeviceMode === 'function') {
+                window.GameSync.setDeviceMode(mode);
+            } else {
+                try { localStorage.setItem('cotu_device_mode_v1', mode); } catch (e) {}
+            }
+            syncLauncherDeviceButtons();
+        }
+
+        function syncLauncherDeviceButtons() {
+            const cur = (window.GameSync && window.GameSync.getDeviceMode && window.GameSync.getDeviceMode()) || 'pc';
+            const mobBtn = document.getElementById('btnLauncherMobile');
+            const pcBtn = document.getElementById('btnLauncherPC');
+            const descEl = document.getElementById('launcherDeviceDesc');
+            if (mobBtn && pcBtn) {
+                mobBtn.className = cur === 'mobile'
+                    ? 'px-4 py-2 rounded-xl text-xs font-black border-2 border-cyan-300 bg-cyan-500 text-slate-950 shadow-lg cursor-pointer transition'
+                    : 'px-4 py-2 rounded-xl text-xs font-bold border border-cyan-400/40 bg-slate-800/80 text-cyan-200 hover:bg-cyan-500/20 cursor-pointer transition';
+                pcBtn.className = cur === 'pc'
+                    ? 'px-4 py-2 rounded-xl text-xs font-black border-2 border-amber-300 bg-amber-400 text-slate-950 shadow-lg cursor-pointer transition'
+                    : 'px-4 py-2 rounded-xl text-xs font-bold border border-amber-400/40 bg-slate-800/80 text-amber-200 hover:bg-amber-500/20 cursor-pointer transition';
+            }
+            if (descEl) {
+                descEl.textContent = cur === 'mobile'
+                    ? 'Đang bật: 📱 Mobile (Joystick ảo, nút cảm ứng & HUD gọn cho điện thoại).'
+                    : 'Đang bật: 🖥️ PC (Điều khiển bàn phím WASD & Chuột).';
+            }
+        }
+
+        if (!window.location.search.includes('menu=1')) {
+            try {
+                if (window.GameSync && typeof window.GameSync.resetAll === 'function') {
+                    window.GameSync.resetAll(false);
+                } else {
+                    localStorage.clear();
+                    sessionStorage.clear();
+                }
+            } catch (e) {}
+            const launchAfterPick = () => {
+                syncLauncherDeviceButtons();
+                window.location.replace('chap0.html');
+            };
+            if (window.GameSync && typeof window.GameSync.promptDeviceSelection === 'function') {
+                if (document.readyState === 'loading') {
+                    window.addEventListener('DOMContentLoaded', () => {
+                        window.GameSync.promptDeviceSelection(launchAfterPick);
+                    });
+                } else {
+                    window.GameSync.promptDeviceSelection(launchAfterPick);
+                }
+            } else {
+                window.location.replace('chap0.html');
+            }
+        } else if (window.GameSync && typeof window.GameSync.promptDeviceSelection === 'function' && (!window.GameSync.getDeviceMode() || !window.GameSync.hasPickedDeviceThisSession || !window.GameSync.hasPickedDeviceThisSession())) {
+            const promptMenu = () => window.GameSync.promptDeviceSelection(() => syncLauncherDeviceButtons());
+            if (document.readyState === 'loading') {
+                window.addEventListener('DOMContentLoaded', promptMenu);
+            } else {
+                promptMenu();
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateStatsUI();
+            syncLauncherDeviceButtons();
+        });
+    </script>
+</body>
+</html>
