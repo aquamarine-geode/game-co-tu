@@ -395,7 +395,7 @@
             }
             toast.innerHTML = `
                 <div style="font-size: 22px; font-weight: bold; letter-spacing: 1px; color: #fbbf24; text-shadow: 0 0 10px rgba(251, 191, 36, 0.8);">
-                    ⚡ CHEAT VƯỢT MÀN [Ctrl+Shift+A]: ${title || ''}
+                    ⚡ CHEAT VƯỢT MÀN: ${title || ''}
                 </div>
                 ${detail ? `<div style="font-size: 15px; color: #67e8f9; margin-top: 4px; text-shadow: 0 0 8px rgba(103, 232, 249, 0.6);">${detail}</div>` : ''}
             `;
@@ -663,6 +663,49 @@
         return GameSync.triggerSkipCheat();
     };
     window.cheatSkip = window.cheatSkipLevel;
+
+    // Mobile Skip Cheat: Tap the Run/Sprint/Dash button 5 times in a row rapidly
+    (function initMobileRunCheatTap() {
+        if (window.__cotuMobileRunCheatBound) return;
+        window.__cotuMobileRunCheatBound = true;
+        const RUN_BTN_SELECTOR = '#btnRunAction, #mgpBtnSprint, #mgpBtnSprintMg2, #mgpBtnSprintMg3, #mgpBtnSprintP2, #mgpBtnBossDash, #btnInteractAction';
+        let tapCount = 0;
+        let lastTapAt = 0;
+        let lastBtnId = '';
+        let lastTriggeredAt = 0;
+
+        document.addEventListener('pointerdown', function (e) {
+            if (!GameSync.isMobileMode || !GameSync.isMobileMode()) return;
+            const target = e.target && e.target.closest ? e.target.closest(RUN_BTN_SELECTOR) : null;
+            if (!target) return;
+
+            const rawFile = (window.location.pathname.split('/').pop() || '').toLowerCase();
+            const isMg1Active = rawFile.includes('minigame1') || (window.gameState && window.gameState.mode === 'metroidvania_escape');
+            // On minigame1, #btnRunAction is NHẢY while #btnInteractAction is LƯỚT (Dash)
+            if (target.id === 'btnInteractAction' && !isMg1Active) return;
+            if (target.id === 'btnRunAction' && isMg1Active) return;
+
+            const now = Date.now();
+            if (now - lastTriggeredAt < 900) return;
+            if (target.id !== lastBtnId || (now - lastTapAt) > 1200) {
+                tapCount = 1;
+            } else {
+                tapCount += 1;
+            }
+            lastBtnId = target.id;
+            lastTapAt = now;
+
+            if (tapCount >= 5) {
+                tapCount = 0;
+                lastTapAt = 0;
+                lastBtnId = '';
+                lastTriggeredAt = now;
+                if (typeof GameSync.triggerSkipCheat === 'function') {
+                    GameSync.triggerSkipCheat();
+                }
+            }
+        }, true);
+    })();
 
     /**
      * Global 3-second lock per dialogue/cutscene segment so players cannot skip
@@ -3081,9 +3124,9 @@
                             <p style="margin:2px 0 6px;font-size:12px;color:#3d2616;line-height:1.48;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">${this._escapeHtml(item.summary)}</p>
                             <div style="font-size:11px;color:#8b3a0e;font-weight:800;">📖 Nhấn để lật trang chi tiết →</div>
                             ${!isClm
-                                ? `<button type="button" class="codex-claim-btn" data-claim-id="${item.id}">🎁 Đã Đọc &amp; Nhận Quà Tri Thức (${this._escapeHtml(item.rewardLabel)})</button>`
-                                : `<div style="margin-top:auto;font-size:11px;color:#15803d;font-weight:800;">Phần thưởng đã nhận: ${this._escapeHtml(item.rewardLabel)}</div>`
-                            }
+                            ? `<button type="button" class="codex-claim-btn" data-claim-id="${item.id}">🎁 Đã Đọc &amp; Nhận Quà Tri Thức (${this._escapeHtml(item.rewardLabel)})</button>`
+                            : `<div style="margin-top:auto;font-size:11px;color:#15803d;font-weight:800;">Phần thưởng đã nhận: ${this._escapeHtml(item.rewardLabel)}</div>`
+                        }
                         </div>
                     `;
                     const claimBtn = card.querySelector('[data-claim-id]');
@@ -3118,7 +3161,7 @@
                             GameSync.setTrackedCodex(item.id);
                             this.close();
                             if (typeof window.onCodexNavigate === 'function') {
-                                try { window.onCodexNavigate(item); } catch (err) {}
+                                try { window.onCodexNavigate(item); } catch (err) { }
                             }
                         });
                     }
@@ -3213,11 +3256,11 @@
 
                         <div class="codex-detail-prose">
                             ${isUnl
-                                ? `<div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.7px;color:#991b1b;margin-bottom:8px;">📖 Nội Dung Tri Thức</div>
+                    ? `<div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.7px;color:#991b1b;margin-bottom:8px;">📖 Nội Dung Tri Thức</div>
                                    <p style="margin:0;">${this._escapeHtml(item.summary)}</p>`
-                                : `<div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.7px;color:#6b4423;margin-bottom:8px;">🧭 Hướng Dẫn Mở Khóa</div>
+                    : `<div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.7px;color:#6b4423;margin-bottom:8px;">🧭 Hướng Dẫn Mở Khóa</div>
                                    <p style="margin:0;color:#3b2313;">Thông tin chi tiết về <strong>${this._escapeHtml(item.title)}</strong> đang được niêm phong. Hãy ghé thăm hoặc hoàn thành thử thách tại <strong>${this._escapeHtml(item.sourceHint)}</strong> để ghi chép trọn vẹn trang cổ thư này.</p>`
-                            }
+                }
                         </div>
 
                         <div style="padding:11px 14px;border-radius:10px;background:rgba(120,74,34,0.10);border:1px solid rgba(139,90,43,0.28);font-size:12.5px;color:#4a250d;line-height:1.55;">
@@ -3257,7 +3300,7 @@
                     GameSync.setTrackedCodex(item.id);
                     this.close();
                     if (typeof window.onCodexNavigate === 'function') {
-                        try { window.onCodexNavigate(item); } catch (err) {}
+                        try { window.onCodexNavigate(item); } catch (err) { }
                     }
                 });
             }
@@ -3674,6 +3717,10 @@
                 html.device-mobile #codexNotificationToast {
                     top: 10px !important;
                     zoom: 0.52 !important;
+                }
+                html.device-mobile #cheatNotificationToast {
+                    top: 14px !important;
+                    zoom: 0.56 !important;
                 }
                 html.device-mobile #raftEscortHUD > div:nth-child(3) {
                     bottom: 46px !important;
@@ -4346,7 +4393,10 @@
                 return b;
             };
 
-            if (profile === 'mg3') {
+            if (profile === 'mg2') {
+                actBox.appendChild(makeBtn('mgpBtnSprintMg2', '⚡', 'CHẠY', 'mgp-btn-lg', { holdKey: 'ShiftLeft' }));
+            } else if (profile === 'mg3') {
+                actBox.appendChild(makeBtn('mgpBtnSprintMg3', '⚡', 'CHẠY', 'mgp-btn-lg', { holdKey: 'ShiftLeft' }));
                 actBox.appendChild(makeBtn('mgpBtnWeapon', '🔥', 'ĐỔI ĐẠN', 'mgp-btn-rose', {
                     onDown: () => {
                         if (typeof window.togglePillarWeapon === 'function') window.togglePillarWeapon();

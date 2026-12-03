@@ -2126,8 +2126,9 @@
                     s.player.lean *= 0.85;
                 }
 
-                s.player.relX += moveX * s.player.speed * dt;
-                s.player.relY += moveY * s.player.speed * dt;
+                const sprintMult = keys['ShiftLeft'] ? 1.38 : 1.0;
+                s.player.relX += moveX * s.player.speed * sprintMult * dt;
+                s.player.relY += moveY * s.player.speed * sprintMult * dt;
 
                 // Clamp to raft deck boundaries
                 s.player.relX = Math.max(-65, Math.min(65, s.player.relX));

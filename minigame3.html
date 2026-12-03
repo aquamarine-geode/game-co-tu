@@ -2279,8 +2279,9 @@
             s.player.vx = moveX;
             s.player.vy = moveY;
             s.player.isMoving = (moveX !== 0 || moveY !== 0);
-            s.player.x += moveX * s.player.speed * dt;
-            s.player.y += moveY * s.player.speed * dt;
+            const sprintMult = (window.keys && window.keys['ShiftLeft']) ? 1.38 : 1.0;
+            s.player.x += moveX * s.player.speed * sprintMult * dt;
+            s.player.y += moveY * s.player.speed * sprintMult * dt;
 
             if (s.player.isMoving) {
                 s.player.walkPhase += dt * 13.5;
