@@ -578,7 +578,7 @@
 
         function resizeCanvas() {
             const sz = (window.GameSync && window.GameSync.getResponsiveCanvasSize)
-                ? window.GameSync.getResponsiveCanvasSize(window.innerWidth, window.innerHeight, 560)
+                ? window.GameSync.getResponsiveCanvasSize(window.innerWidth, window.innerHeight, 430)
                 : { width: Math.max(320, window.innerWidth || 1280), height: Math.max(240, window.innerHeight || 720) };
             canvas.width = sz.width;
             canvas.height = sz.height;

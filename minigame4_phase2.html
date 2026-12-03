@@ -2755,7 +2755,7 @@
             const canvas = document.getElementById('gameCanvas');
             if (canvas) {
                 const sz = (window.GameSync && window.GameSync.getResponsiveCanvasSize)
-                    ? window.GameSync.getResponsiveCanvasSize(window.innerWidth, window.innerHeight, 560)
+                    ? window.GameSync.getResponsiveCanvasSize(window.innerWidth, window.innerHeight, 360)
                     : { width: window.innerWidth, height: window.innerHeight };
                 canvas.width = sz.width;
                 canvas.height = sz.height;

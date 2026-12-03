@@ -3482,7 +3482,7 @@
                 }
                 html.device-mobile #touchControls {
                     display: flex !important;
-                    bottom: 8px !important;
+                    bottom: 22px !important;
                     left: 8px !important;
                     z-index: 45 !important;
                 }
@@ -3555,14 +3555,29 @@
                     transform-origin: top center;
                 }
                 html.device-mobile #zoneBanner {
-                    top: 26px !important;
+                    top: 22px !important;
+                    transform: translateX(-50%) scale(0.58) !important;
+                    transform-origin: top center;
+                }
+                html.device-mobile #nightFallBanner {
+                    top: 24px !important;
+                    transform: translateX(-50%) scale(0.52) !important;
+                    transform-origin: top center;
+                }
+                html.device-mobile #questBigNotifyBanner {
+                    top: 20px !important;
+                    max-width: 72vw !important;
+                }
+                html.device-mobile #questBigNotifyCard {
+                    transform: scale(0.45) !important;
+                    transform-origin: top center;
                 }
                 html.device-mobile #zoneBannerText {
-                    font-size: 12px !important;
+                    font-size: 11px !important;
                 }
                 html.device-mobile #actionButtonsContainer,
                 html.device-mobile #runActionContainer {
-                    bottom: 8px !important;
+                    bottom: 22px !important;
                     right: 8px !important;
                     gap: 4px !important;
                     flex-wrap: wrap !important;
@@ -3589,14 +3604,10 @@
                 }
                 html.device-mobile #bossHudPanel {
                     top: 4px !important;
-                    width: 52vw !important;
-                    max-width: 390px !important;
-                    transform: translateX(-50%) scale(0.58);
+                    width: 44vw !important;
+                    max-width: 220px !important;
+                    transform: translateX(-50%) !important;
                     transform-origin: top center;
-                }
-                html.device-mobile #bossHudPanel #bossSubtitleText,
-                html.device-mobile #bossHudPanel #bossArmorHint {
-                    display: none !important;
                 }
                 html.device-mobile #audioToggleBtn,
                 html.device-mobile #villageReturnBtn {
@@ -3605,21 +3616,29 @@
                 }
                 html.device-mobile #culturalSnippetBanner {
                     bottom: auto !important;
-                    top: 52px !important;
+                    top: 34px !important;
                     right: 4px !important;
-                    width: 175px !important;
-                    transform: scale(0.60);
+                    width: 150px !important;
+                    transform: scale(0.55);
                     transform-origin: top right;
                 }
                 html.device-mobile #warningBanner,
-                html.device-mobile #parryBanner,
+                html.device-mobile #parryBanner {
+                    position: fixed !important;
+                    top: 34px !important;
+                    left: 50% !important;
+                    transform: translateX(-50%) scale(0.50) !important;
+                    transform-origin: top center;
+                    white-space: nowrap !important;
+                }
                 html.device-mobile #pillarInteractHint {
-                    transform: scale(0.64);
-                    transform-origin: center center;
+                    bottom: 24px !important;
+                    transform: translateX(-50%) scale(0.58) !important;
+                    transform-origin: bottom center;
                 }
                 /* Compact Minigame UIs (MG1, MG2, MG3, MG4 P1 & P2) */
                 html.device-mobile #mg1ActionButtons {
-                    bottom: 6px !important;
+                    bottom: 22px !important;
                     right: 6px !important;
                     gap: 4px !important;
                     transform: scale(0.56);
@@ -3653,10 +3672,11 @@
                     transform: translateX(-50%) scale(0.62) !important;
                 }
                 html.device-mobile #codexNotificationToast {
-                    zoom: 0.62 !important;
+                    top: 10px !important;
+                    zoom: 0.52 !important;
                 }
                 html.device-mobile #raftEscortHUD > div:nth-child(3) {
-                    bottom: 30px !important;
+                    bottom: 46px !important;
                     left: 50% !important;
                     width: max-content !important;
                     white-space: nowrap !important;
@@ -3664,7 +3684,7 @@
                     transform-origin: bottom center;
                 }
                 html.device-mobile #raftEscortHUD > div:last-child {
-                    bottom: 2px !important;
+                    bottom: 18px !important;
                     left: 50% !important;
                     width: max-content !important;
                     white-space: nowrap !important;
@@ -3675,13 +3695,13 @@
                 html.device-mobile #pillarDefenseHUD > div:last-child {
                     left: 56% !important;
                     width: 82vw !important;
-                    bottom: 3px !important;
+                    bottom: 18px !important;
                     transform: translateX(-50%) scale(0.50) !important;
                     transform-origin: bottom center;
                 }
                 html.device-mobile #fireflyMazeHUD > div:last-child,
                 html.device-mobile #mg4P2HudLayer > div:last-child {
-                    bottom: 4px !important;
+                    bottom: 18px !important;
                     transform: scale(0.56) !important;
                     transform-origin: bottom center;
                 }
@@ -3710,94 +3730,100 @@
                 html.device-mobile #tutorialModal > div,
                 html.device-mobile #gameOverModal > div,
                 html.device-mobile #victoryModal > div,
+                html.device-mobile #chestPuzzleModal > div,
+                html.device-mobile #heritageLeaveWarnModal > div,
+                html.device-mobile #culturalStationModal > div,
+                html.device-mobile #instrumentRackModal > div,
+                html.device-mobile #noiLyModal > div,
+                html.device-mobile #vnHistoryModal > div,
                 html.device-mobile #mgGuideModalCard {
-                    transform: scale(0.72) !important;
+                    transform: scale(0.66) !important;
                     transform-origin: center center;
-                    max-height: 112vh !important;
+                    max-height: 118vh !important;
                     overflow-y: auto !important;
                 }
 
                 /* Extra-Compact Sổ Tay Di Sản (#codexModal) on Mobile */
                 html.device-mobile #codexModal {
-                    padding: 6px !important;
+                    padding: 4px !important;
                 }
                 html.device-mobile .codex-panel {
-                    width: 74vw !important;
-                    max-width: 460px !important;
-                    height: 78vh !important;
-                    border-radius: 10px !important;
-                    border-left-width: 4px !important;
+                    width: 56vw !important;
+                    max-width: 340px !important;
+                    height: 64vh !important;
+                    border-radius: 8px !important;
+                    border-left-width: 3px !important;
                 }
                 html.device-mobile .codex-brocade-bar {
-                    height: 4px !important;
+                    height: 3px !important;
                 }
                 html.device-mobile .codex-header {
-                    padding: 6px 10px !important;
+                    padding: 4px 8px !important;
                     gap: 4px !important;
                 }
                 html.device-mobile .codex-header h2 {
-                    font-size: 11.5px !important;
+                    font-size: 9.5px !important;
                 }
                 html.device-mobile #codexProgressPill,
                 html.device-mobile #codexHonorBadge {
-                    font-size: 9px !important;
-                    padding: 1px 6px !important;
+                    font-size: 8px !important;
+                    padding: 1px 5px !important;
                 }
                 html.device-mobile #codexClaimStatusText {
                     display: none !important;
                 }
                 html.device-mobile #codexCloseBtn {
-                    padding: 4px 8px !important;
-                    font-size: 10px !important;
+                    padding: 2px 6px !important;
+                    font-size: 8.5px !important;
                 }
                 html.device-mobile #codexSearchBar {
-                    padding: 5px 10px 0 !important;
+                    padding: 3px 8px 0 !important;
                     gap: 4px !important;
                 }
                 html.device-mobile #codexSearchInput {
-                    padding: 4px 8px !important;
-                    font-size: 10.5px !important;
+                    padding: 3px 6px !important;
+                    font-size: 9px !important;
                 }
                 html.device-mobile .codex-tabs {
-                    padding: 4px 10px !important;
-                    gap: 4px !important;
+                    padding: 3px 8px !important;
+                    gap: 3px !important;
                     flex-wrap: nowrap !important;
                     overflow-x: auto !important;
                 }
                 html.device-mobile .codex-tab-btn {
-                    padding: 3px 7px !important;
-                    font-size: 9.5px !important;
+                    padding: 2px 6px !important;
+                    font-size: 8px !important;
                     white-space: nowrap !important;
                     flex-shrink: 0 !important;
                 }
                 html.device-mobile .codex-grid {
-                    padding: 8px 10px !important;
-                    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)) !important;
-                    gap: 7px !important;
+                    padding: 5px 8px !important;
+                    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)) !important;
+                    gap: 5px !important;
                 }
                 html.device-mobile .codex-card {
-                    border-radius: 8px !important;
-                    font-size: 10px !important;
+                    border-radius: 6px !important;
+                    font-size: 8.5px !important;
                 }
                 html.device-mobile .codex-card > div {
-                    padding: 6px 7px !important;
+                    padding: 4px 6px !important;
                 }
                 html.device-mobile .codex-claim-btn {
-                    padding: 4px 6px !important;
-                    font-size: 9.5px !important;
+                    padding: 3px 5px !important;
+                    font-size: 8px !important;
                 }
                 html.device-mobile .codex-detail-toolbar {
-                    padding: 4px 8px !important;
+                    padding: 3px 6px !important;
                 }
                 html.device-mobile .codex-detail-navbtn {
-                    padding: 3px 7px !important;
-                    font-size: 9.5px !important;
+                    padding: 2px 6px !important;
+                    font-size: 8px !important;
                 }
                 html.device-mobile .codex-detail-body {
-                    grid-template-columns: 150px 1fr !important;
-                    padding: 7px 9px !important;
-                    gap: 8px !important;
-                    font-size: 10.5px !important;
+                    grid-template-columns: 112px 1fr !important;
+                    padding: 5px 7px !important;
+                    gap: 6px !important;
+                    font-size: 9px !important;
                 }
 
                 /* Much Smaller Dialogue, Text Boxes & Cutscenes ("khung chữ") on Mobile */
@@ -3806,55 +3832,70 @@
                 html.device-mobile #festivalCutsceneOverlay > div:last-child,
                 html.device-mobile #spiritWakeCutsceneModal > div:last-child,
                 html.device-mobile #treeSightCutsceneModal > div:last-child,
+                html.device-mobile #chap0CodexModal > div:last-child,
                 html.device-mobile #preEndingCutscene > div:last-child,
                 html.device-mobile #spiritUiGuideModal {
-                    bottom: 4px !important;
-                    padding-left: 8px !important;
-                    padding-right: 8px !important;
+                    bottom: 14px !important;
+                    padding-left: 6px !important;
+                    padding-right: 6px !important;
+                    padding-bottom: 12px !important;
                 }
                 html.device-mobile #villageConfrontationModal > div:first-child,
                 html.device-mobile #vnCharacterStage {
-                    bottom: 64px !important;
-                    height: 44vh !important;
-                    max-height: 145px !important;
+                    bottom: 52px !important;
+                    height: 36vh !important;
+                    max-height: 118px !important;
+                }
+                html.device-mobile #wakeVnPortraitImg,
+                html.device-mobile #treeSightPortraitImg {
+                    max-height: 22vh !important;
                 }
                 html.device-mobile .vn-name-tab {
                     margin-left: 6px !important;
-                    padding: 1px 7px !important;
-                    border-radius: 7px 7px 0 0 !important;
-                    gap: 4px !important;
+                    padding: 1px 6px !important;
+                    border-radius: 6px 6px 0 0 !important;
+                    gap: 3px !important;
                 }
                 html.device-mobile .vn-name-tab h3,
                 html.device-mobile #festivalCutsceneSpeaker,
+                html.device-mobile #wakeSpeakerName,
+                html.device-mobile #treeSightSpeakerName,
+                html.device-mobile #fallingSpeakerName,
+                html.device-mobile #chap0CodexSpeaker,
                 html.device-mobile #mg3CutsceneSpeakerName,
                 html.device-mobile #mg4CutsceneSpeakerName {
-                    font-size: 10.5px !important;
+                    font-size: 9.5px !important;
                 }
                 html.device-mobile .vn-name-tab span {
-                    font-size: 8px !important;
-                    padding: 1px 5px !important;
+                    font-size: 7.5px !important;
+                    padding: 1px 4px !important;
                 }
                 html.device-mobile #confrontPortrait,
                 html.device-mobile #dialoguePortrait,
+                html.device-mobile #wakeSpeakerPortrait,
+                html.device-mobile #treeSightSpeakerIcon,
                 html.device-mobile #festivalCutscenePortrait {
-                    width: 16px !important;
-                    height: 16px !important;
-                    font-size: 10px !important;
+                    width: 14px !important;
+                    height: 14px !important;
+                    font-size: 9px !important;
                 }
                 html.device-mobile .vn-speech-card {
-                    border-radius: 10px !important;
-                    max-height: 32vh !important;
+                    border-radius: 8px !important;
+                    max-height: 21vh !important;
                     overflow-y: auto !important;
+                    background: rgba(10, 14, 24, 0.78) !important;
                 }
                 html.device-mobile #villageConfrontationModal > div:last-child > div,
                 html.device-mobile #dialogueBox > div:last-child > div,
+                html.device-mobile #dialogueBox.vn-speech-card,
                 html.device-mobile #festivalCutsceneOverlay > div:last-child,
                 html.device-mobile #introFallingCutscene .max-w-3xl,
                 html.device-mobile #introFallingCutscene .max-w-4xl,
                 html.device-mobile #preEndingCutscene .max-w-3xl,
                 html.device-mobile #preEndingCutscene .max-w-4xl,
-                html.device-mobile #spiritWakeCutsceneModal .max-w-2xl,
-                html.device-mobile #treeSightCutsceneModal .max-w-2xl,
+                html.device-mobile #spiritWakeCutsceneModal .max-w-3xl,
+                html.device-mobile #treeSightCutsceneModal .max-w-3xl,
+                html.device-mobile #chap0CodexModal .max-w-2xl,
                 html.device-mobile #mg1IntroCutsceneOverlay .max-w-xl,
                 html.device-mobile #mg1IntroCutsceneOverlay .max-w-3xl,
                 html.device-mobile #mg2IntroCutsceneOverlay .max-w-xl,
@@ -3863,53 +3904,69 @@
                 html.device-mobile #mg3IntroCutsceneOverlay .max-w-4xl,
                 html.device-mobile #mg4IntroCutsceneOverlay .max-w-3xl,
                 html.device-mobile #mg4IntroCutsceneOverlay .max-w-4xl {
-                    max-width: 58vw !important;
+                    max-width: 46vw !important;
                     margin-left: auto !important;
                     margin-right: auto !important;
+                    padding-bottom: 4px !important;
                 }
                 html.device-mobile .vn-speech-card > div:last-child,
                 html.device-mobile #mg1IntroCutsceneOverlay .minimal-panel.rounded-xl,
                 html.device-mobile #mg2IntroCutsceneOverlay .minimal-panel.rounded-xl {
-                    padding: 5px 9px 6px !important;
+                    padding: 4px 8px !important;
                     min-height: 0 !important;
-                    gap: 6px !important;
+                    gap: 3px !important;
+                }
+                html.device-mobile .vn-speech-card .pb-3,
+                html.device-mobile .vn-speech-card .mb-3,
+                html.device-mobile .vn-speech-card .mt-3,
+                html.device-mobile .vn-speech-card .mt-4,
+                html.device-mobile .vn-speech-card .pt-3 {
+                    padding-top: 2px !important;
+                    padding-bottom: 2px !important;
+                    margin-top: 2px !important;
+                    margin-bottom: 2px !important;
                 }
                 html.device-mobile .vn-text-readable,
                 html.device-mobile #confrontContent,
+                html.device-mobile #dialogueContent,
                 html.device-mobile #dialogueText,
                 html.device-mobile #festivalCutsceneText,
+                html.device-mobile #wakeDialogueText,
+                html.device-mobile #treeSightDialogueText,
+                html.device-mobile #fallingDialogueText,
+                html.device-mobile #chap0CodexDialogueText,
                 html.device-mobile #mg1IntroText,
                 html.device-mobile #mg2IntroText,
                 html.device-mobile #mg3CutsceneText,
                 html.device-mobile #mg4CutsceneText {
-                    font-size: 10.5px !important;
-                    line-height: 1.30 !important;
+                    font-size: 9px !important;
+                    line-height: 1.24 !important;
                     min-height: 0 !important;
-                    padding-right: 4px !important;
+                    padding-right: 2px !important;
                 }
                 html.device-mobile .vn-speech-card button {
-                    padding: 2px 7px !important;
-                    font-size: 9px !important;
-                    border-radius: 6px !important;
-                }
-                html.device-mobile .vn-speech-card .mt-4 {
-                    margin-top: 4px !important;
-                    padding-top: 4px !important;
+                    padding: 2px 6px !important;
+                    font-size: 8.5px !important;
+                    border-radius: 5px !important;
                 }
                 html.device-mobile #cutsceneOverlay > div:last-child {
-                    max-width: 280px !important;
+                    max-width: 210px !important;
                 }
                 html.device-mobile #cutsceneOverlay #cutsceneDialogueText,
                 html.device-mobile #mg1IntroCutsceneOverlay .vn-speech-card,
                 html.device-mobile #mg2IntroCutsceneOverlay .vn-speech-card {
-                    font-size: 10px !important;
-                    line-height: 1.28 !important;
+                    font-size: 8.5px !important;
+                    line-height: 1.22 !important;
+                }
+                html.device-mobile #mg3IntroCutsceneOverlay > div:first-child > div,
+                html.device-mobile #mg4IntroCutsceneOverlay > div:nth-child(3) {
+                    padding: 4px 10px !important;
                 }
                 html.device-mobile #mg3CutsceneImgLeft,
                 html.device-mobile #mg3CutsceneImgRight,
                 html.device-mobile #mg4CutsceneImgLeft,
                 html.device-mobile #mg4CutsceneImgRight {
-                    max-height: 30vh !important;
+                    max-height: 25vh !important;
                 }
                 html.device-mobile #pitchBlackAmnesiaOverlay {
                     padding: 10px 14px !important;
@@ -3943,7 +4000,7 @@
                 }
                 .mgp-joy-base {
                     position: fixed;
-                    bottom: 8px;
+                    bottom: 22px;
                     left: 8px;
                     width: 96px;
                     height: 96px;
@@ -3968,7 +4025,7 @@
                 }
                 .mgp-actions {
                     position: fixed;
-                    bottom: 8px;
+                    bottom: 22px;
                     right: 8px;
                     display: grid;
                     grid-template-columns: repeat(2, auto);

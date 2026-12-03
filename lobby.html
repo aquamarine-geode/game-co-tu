@@ -445,27 +445,21 @@
         </div>
     </div>
 
-    <!-- NIGHT BOSS HP HUD (THỦ LĨNH BAN ĐÊM) -->
+    <!-- NIGHT BOSS HP HUD (THỦ LĨNH BAN ĐÊM - CHỈ TÊN & 1 ĐƯỜNG THẲNG) -->
     <div id="bossHpHud"
-        class="hidden fixed top-16 sm:top-16 left-1/2 -translate-x-1/2 z-20 pointer-events-none w-[92%] max-w-md">
-        <div
-            class="minimal-panel rounded-2xl px-4 py-2 border border-rose-500/60 bg-slate-950/92 shadow-[0_0_25px_rgba(225,29,72,0.45)]">
-            <div class="flex items-center justify-between gap-2 mb-1">
-                <div class="flex items-center gap-1.5">
-                    <span class="text-base">👹</span>
-                    <span id="bossHpName"
-                        class="pixel-text text-base sm:text-lg font-bold text-rose-200 tracking-wide">THỦ LĨNH BÓNG
-                        ĐÊM</span>
-                </div>
-                <span id="bossHpValue" class="pixel-text text-xs text-amber-300 font-bold">0 / 0</span>
-            </div>
-            <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-rose-400/30 relative">
+        class="hidden fixed top-14 sm:top-14 left-1/2 -translate-x-1/2 z-20 pointer-events-none w-[58%] max-w-xs">
+        <div class="flex flex-col items-center">
+            <span id="bossHpName"
+                class="pixel-text text-xs sm:text-sm font-bold text-rose-200 tracking-wide mb-0.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">THỦ LĨNH BÓNG ĐÊM</span>
+            <div class="w-full h-1.5 bg-slate-950/85 rounded-full overflow-hidden border border-rose-500/45 relative shadow">
                 <div id="bossHpBar"
                     class="h-full bg-gradient-to-r from-rose-700 via-red-500 to-amber-400 transition-all duration-150"
                     style="width: 100%"></div>
             </div>
-            <div id="bossHpSubtitle" class="text-[10px] text-rose-300/85 mt-0.5 tracking-wide">Hạ gục Thủ Lĩnh để xua
-                tan màn đêm ngay lập tức!</div>
+            <div class="hidden">
+                <span id="bossHpValue">0 / 0</span>
+                <div id="bossHpSubtitle"></div>
+            </div>
         </div>
     </div>
 

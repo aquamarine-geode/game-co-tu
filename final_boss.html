@@ -154,149 +154,74 @@
     <!-- HUD LAYER -->
     <div id="hudLayer" class="fixed inset-0 z-30 pointer-events-none select-none">
 
-        <!-- TOP CENTER: BOSS PANEL -->
+        <!-- TOP CENTER: MINIMAL BOSS HP LINE + NAME -->
         <div id="bossHudPanel"
-            class="absolute top-3 left-1/2 -translate-x-1/2 w-[92%] max-w-2xl flex flex-col items-center gap-2">
-            <div
-                class="w-full glass-panel thocam-border rounded-2xl overflow-hidden bg-slate-950/90 pointer-events-auto">
-                <div class="thocam-strip w-full"></div>
-                <div class="px-4 py-2.5">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <div class="flex items-center gap-2.5">
-                            <div
-                                class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-950 to-purple-950 border border-purple-400/60 flex items-center justify-center text-xl shadow-inner">
-                                👹
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <span id="bossNameText"
-                                        class="cinematic-font font-black text-sm sm:text-base tracking-wider text-rose-300 drop-shadow">CHÚA
-                                        TỂ VỰC SÂU</span>
-                                    <span id="bossPhaseBadge"
-                                        class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-900/85 border border-purple-400 text-purple-200">
-                                        GIAI ĐOẠN 1: GIÁP TRỤ VỰC SÂU
-                                    </span>
-                                    <span id="phaseHudBadge"
-                                        class="px-1.5 py-0.5 rounded text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-400/40">P1/3</span>
-                                </div>
-                                <span id="bossSubtitleText"
-                                    class="text-[10px] text-slate-400 font-medium tracking-wide">ÁM LINH CỔ ĐẠI DƯỚI
-                                    CHÂN CỘT K'JIÊR</span>
-                            </div>
-                        </div>
-                        <div class="text-right shrink-0">
-                            <div class="pixel-text text-lg sm:text-2xl font-black text-rose-400 leading-none whitespace-nowrap"
-                                id="bossHpText">1800 / 1800</div>
-                            <div class="text-[10px] text-rose-300/80 uppercase tracking-widest font-bold"
-                                id="bossHpPercent">100%</div>
-                        </div>
+            class="absolute top-2 left-1/2 -translate-x-1/2 w-[54%] max-w-sm flex flex-col items-center gap-0.5">
+            <div class="w-full pointer-events-none flex flex-col items-center">
+                <div id="bossNameText"
+                    class="cinematic-font font-black text-[11px] sm:text-xs tracking-wider text-rose-200 drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)] uppercase mb-1 text-center">
+                    CHÚA TỂ VỰC SÂU
+                </div>
+                <!-- Straight Slim Boss HP Bar -->
+                <div class="w-full h-1.5 rounded-full bg-slate-950/85 border border-rose-500/45 relative overflow-hidden shadow">
+                    <div id="bossHpGhost"
+                        class="absolute top-0 left-0 h-full bg-rose-300/60 transition-all duration-300 rounded-full"
+                        style="width: 100%;"></div>
+                    <div id="bossHpFill"
+                        class="absolute top-0 left-0 h-full bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 transition-all duration-100 rounded-full"
+                        style="width: 100%;"></div>
+                </div>
+                <!-- Hidden legacy metadata container preserved for JS state updates -->
+                <div id="bossExtraMetaContainer" class="hidden">
+                    <span id="bossPhaseBadge">GIAI ĐOẠN 1: GIÁP TRỤ VỰC SÂU</span>
+                    <span id="phaseHudBadge">P1/3</span>
+                    <span id="bossSubtitleText">ÁM LINH CỔ ĐẠI DƯỚI CHÂN CỘT K'JIÊR</span>
+                    <div id="bossHpText">1800 / 1800</div>
+                    <div id="bossHpPercent">100%</div>
+                    <div id="bossArmorWrap">
+                        <span id="bossArmorText"></span>
+                        <span id="bossArmorHint"></span>
+                        <div id="bossArmorFill" style="width: 100%;"></div>
+                        <span id="pillarIcon0">💎</span>
+                        <span id="pillarIcon1">💎</span>
+                        <span id="pillarIcon2">💎</span>
                     </div>
-
-                    <!-- Boss HP Bar -->
-                    <div class="w-full h-3.5 rounded-full hud-meter border-rose-500/40 relative mb-2">
-                        <div id="bossHpGhost"
-                            class="absolute top-0 left-0 h-full bg-rose-300/60 transition-all duration-300 rounded-full"
-                            style="width: 100%;"></div>
-                        <div id="bossHpFill"
-                            class="absolute top-0 left-0 h-full bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 transition-all duration-100 rounded-full shadow-lg"
-                            style="width: 100%;"></div>
+                    <div id="pursuitBarWrap">
+                        <span id="pursuitBarText">TRUY ĐUỔI: 0%</span>
+                        <div id="pursuitBarFill" style="width: 0%;"></div>
                     </div>
-
-                    <!-- Phase 1 Armor Bar + 3 Pillar Crystals -->
-                    <div id="bossArmorWrap" class="flex items-center gap-3">
-                        <div class="flex-1">
-                            <div class="flex items-center justify-between text-[10px] mb-0.5">
-                                <span id="bossArmorText" class="font-bold tracking-wider text-purple-300">🛡️ GIÁP TRỤ:
-                                    100% (3/3 TRỤ)</span>
-                                <span id="bossArmorHint" class="text-[10px] text-amber-300/90">Phá 3 Trụ trên cao để vỡ
-                                    giáp</span>
-                            </div>
-                            <div class="w-full h-2 rounded-full hud-meter border-purple-400/40">
-                                <div id="bossArmorFill"
-                                    class="h-full bg-gradient-to-r from-purple-600 via-fuchsia-500 to-cyan-400 transition-all duration-200 rounded-full"
-                                    style="width: 100%;"></div>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-1.5 pl-1" title="3 Trụ Năng Lượng Bảo Hộ">
-                            <span id="pillarIcon0"
-                                class="w-5 h-5 rounded-md bg-purple-900/90 border border-purple-400 flex items-center justify-center text-[11px] shadow">💎</span>
-                            <span id="pillarIcon1"
-                                class="w-5 h-5 rounded-md bg-purple-900/90 border border-purple-400 flex items-center justify-center text-[11px] shadow">💎</span>
-                            <span id="pillarIcon2"
-                                class="w-5 h-5 rounded-md bg-purple-900/90 border border-purple-400 flex items-center justify-center text-[11px] shadow">💎</span>
-                        </div>
-                    </div>
-
-                    <!-- Phase 2 Pursuit Bar (Hidden in P1, Ready for M2) -->
-                    <div id="pursuitBarWrap" class="hidden flex items-center gap-3">
-                        <div class="flex-1">
-                            <div class="flex items-center justify-between text-[10px] mb-0.5">
-                                <span id="pursuitBarText" class="font-bold tracking-wider text-cyan-300">TRUY ĐUỔI:
-                                    0%</span>
-                            </div>
-                            <div class="w-full h-2 rounded-full hud-meter border-cyan-400/40">
-                                <div id="pursuitBarFill"
-                                    class="h-full bg-gradient-to-r from-cyan-500 to-amber-300 rounded-full"
-                                    style="width: 0%;"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Phase 3 Sanctum Pillars & Mirror Shard Status (No Light/Dark Inversion) -->
-                    <div id="phase3StatusWrap" class="hidden mt-1 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[10px]">
-                        <div
-                            class="px-2.5 py-1.5 rounded-xl bg-slate-900/85 border border-amber-400/35 flex items-center justify-between gap-2">
-                            <span id="p3ZonePolarityBadge" class="font-bold tracking-wide text-amber-200">🗿 6 CỘT THẦN K'JIÊR</span>
-                            <span id="p3InversionTimerText"
-                                class="pixel-text text-[11px] font-bold text-emerald-300">-75% NHÁT CHÉM TG</span>
-                        </div>
-                        <div
-                            class="px-2.5 py-1.5 rounded-xl bg-slate-900/85 border border-cyan-400/35 flex items-center gap-2">
-                            <div class="flex-1 min-w-0">
-                                <div class="flex items-center justify-between mb-0.5">
-                                    <span id="p3ChargeText" class="font-bold text-cyan-200 truncate">NẠP GƯƠNG
-                                        2.5s</span>
-                                </div>
-                                <div class="w-full h-1.5 rounded-full hud-meter border-cyan-400/40">
-                                    <div id="p3ChargeFill"
-                                        class="h-full bg-gradient-to-r from-cyan-400 to-amber-300 rounded-full transition-all duration-75"
-                                        style="width: 0%;"></div>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-1 shrink-0" title="4 Mảnh Gương Thần">
-                                <span id="mirrorShardIcon0"
-                                    class="w-4 h-4 rounded bg-slate-800 border border-slate-600 flex items-center justify-center text-[9px]">🔹</span>
-                                <span id="mirrorShardIcon1"
-                                    class="w-4 h-4 rounded bg-slate-800 border border-slate-600 flex items-center justify-center text-[9px]">🔹</span>
-                                <span id="mirrorShardIcon2"
-                                    class="w-4 h-4 rounded bg-slate-800 border border-slate-600 flex items-center justify-center text-[9px]">🔹</span>
-                                <span id="mirrorShardIcon3"
-                                    class="w-4 h-4 rounded bg-slate-800 border border-slate-600 flex items-center justify-center text-[9px]">🔹</span>
-                            </div>
-                        </div>
+                    <div id="phase3StatusWrap">
+                        <span id="p3ZonePolarityBadge"></span>
+                        <span id="p3InversionTimerText"></span>
+                        <span id="p3ChargeText"></span>
+                        <div id="p3ChargeFill" style="width: 0%;"></div>
+                        <span id="mirrorShardIcon0">🔹</span>
+                        <span id="mirrorShardIcon1">🔹</span>
+                        <span id="mirrorShardIcon2">🔹</span>
+                        <span id="mirrorShardIcon3">🔹</span>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Cultural Snippet Banner (Bottom Right above Deck so top Boss arena stays unobstructed) -->
+        <!-- Cultural Snippet Banner (Compact Bottom Right) -->
         <div id="culturalSnippetBanner"
-            class="hidden absolute bottom-16 right-3 w-80 sm:w-96 glass-panel thocam-border rounded-xl overflow-hidden bg-slate-950/90 shadow-2xl pointer-events-none">
-            <div class="px-3.5 py-2 text-left">
+            class="hidden absolute bottom-12 right-2 w-52 sm:w-60 glass-panel thocam-border rounded-lg overflow-hidden bg-slate-950/75 shadow-lg pointer-events-none">
+            <div class="px-2.5 py-1.5 text-left">
                 <div id="culturalSnippetTitle"
-                    class="cinematic-font text-[10px] font-black tracking-widest text-amber-300 uppercase mb-0.5">
+                    class="cinematic-font text-[9px] font-black tracking-wider text-amber-300 uppercase mb-0.5">
                     TRUYỀN THUYẾT CỘT K'JIÊR
                 </div>
-                <p id="culturalSnippetText" class="text-[11px] sm:text-xs text-amber-100 font-medium leading-snug"></p>
+                <p id="culturalSnippetText" class="text-[10px] text-amber-100 font-medium leading-snug"></p>
             </div>
         </div>
 
         <!-- TOP LEFT: PLAYER STATUS, NHỊP ĐIỆU GAUGE, DASH & COUNTER -->
         <div id="playerHudPanel"
-            class="absolute top-3 left-3 flex flex-col gap-2 pointer-events-auto max-w-[265px] sm:max-w-xs">
-            <div class="glass-panel thocam-border rounded-2xl overflow-hidden bg-slate-900/92">
+            class="absolute top-2.5 left-2.5 flex flex-col gap-1.5 pointer-events-auto max-w-[215px] sm:max-w-[240px]">
+            <div class="glass-panel thocam-border rounded-xl overflow-hidden bg-slate-900/88">
                 <div class="thocam-strip w-full"></div>
-                <div class="p-3 flex flex-col gap-2">
+                <div class="p-2 flex flex-col gap-1.5">
                     <div class="flex items-center gap-2.5">
                         <div
                             class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-900 to-amber-950 border border-amber-400/60 flex items-center justify-center text-xl shadow">
@@ -476,32 +401,32 @@
             </button>
         </div>
 
-        <div class="w-full max-w-md mx-auto pointer-events-auto">
+        <div class="w-full max-w-xs mx-auto pointer-events-auto">
             <div
-                class="glass-panel thocam-border rounded-lg overflow-hidden bg-slate-950/75 backdrop-blur-sm shadow-xl">
-                <div class="px-2.5 py-1.5 flex items-center gap-2">
+                class="glass-panel thocam-border rounded-lg overflow-hidden bg-slate-950/65 backdrop-blur-sm shadow-xl">
+                <div class="px-2 py-1 flex items-center gap-1.5">
                     <div id="cutsceneSpeakerPortrait"
-                        class="w-8 h-8 shrink-0 rounded-lg bg-slate-900 border border-amber-400/60 flex items-center justify-center text-base shadow-inner">
+                        class="w-6 h-6 shrink-0 rounded bg-slate-900 border border-amber-400/60 flex items-center justify-center text-xs shadow-inner">
                         🔱
                     </div>
                     <div class="flex-1 min-w-0">
-                        <div class="flex items-center justify-between gap-1.5 mb-0.5">
+                        <div class="flex items-center justify-between gap-1 mb-0.5">
                             <div class="truncate leading-none">
                                 <span id="cutsceneSpeakerName"
-                                    class="cinematic-font font-black text-[11px] text-amber-300 tracking-wide">AN'
+                                    class="cinematic-font font-black text-[10px] text-amber-300 tracking-wide">AN'
                                     KHIN</span>
                                 <span id="cutsceneSpeakerRole"
-                                    class="ml-1 text-[8px] uppercase tracking-wider text-cyan-300 font-bold">CHIẾN BINH
+                                    class="ml-1 text-[7.5px] uppercase tracking-wider text-cyan-300 font-bold">CHIẾN BINH
                                     CƠ TU</span>
                             </div>
-                            <span id="cutsceneStepIndicator" class="pixel-text text-[10px] text-slate-400 shrink-0">1 /
+                            <span id="cutsceneStepIndicator" class="pixel-text text-[9px] text-slate-400 shrink-0">1 /
                                 5</span>
                         </div>
-                        <p id="cutsceneDialogueText" class="text-[11px] sm:text-xs text-slate-100 leading-tight mb-1">
+                        <p id="cutsceneDialogueText" class="text-[10px] text-slate-100 leading-tight mb-1">
                         </p>
                         <div class="flex justify-end">
                             <button id="cutsceneAdvanceBtn"
-                                class="px-2.5 py-0.5 rounded bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-[10px] tracking-wide shadow hover:brightness-110 active:scale-95 transition">
+                                class="px-2 py-0.5 rounded bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-[9px] tracking-wide shadow hover:brightness-110 active:scale-95 transition">
                                 Tiếp tục [Space] ▶
                             </button>
                         </div>
@@ -513,22 +438,22 @@
 
     <!-- PILLAR QUIZ MODAL -->
     <div id="pillarQuizModal"
-        class="fixed inset-0 z-45 hidden flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm select-none"
+        class="fixed inset-0 z-45 hidden flex items-center justify-center p-3 bg-slate-950/65 backdrop-blur-sm select-none"
         style="z-index: 45;">
-        <div class="glass-panel thocam-border w-full max-w-xl rounded-3xl overflow-hidden bg-slate-900/95 shadow-2xl">
+        <div class="glass-panel thocam-border w-full max-w-md rounded-2xl overflow-hidden bg-slate-900/95 shadow-2xl">
             <div class="thocam-strip w-full"></div>
-            <div class="p-6 sm:p-7">
-                <div class="flex items-center justify-between mb-3">
+            <div class="p-4 sm:p-5">
+                <div class="flex items-center justify-between mb-2">
                     <span id="quizPillarBadge"
-                        class="px-3 py-1 rounded-full text-xs font-black tracking-widest bg-purple-900/80 text-amber-300 border border-amber-400/50 uppercase">
+                        class="px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-widest bg-purple-900/80 text-amber-300 border border-amber-400/50 uppercase">
                         TRỤ GIÁP CỔ TỰ 1/3
                     </span>
-                    <span class="text-[11px] text-cyan-300 font-semibold">Phím [1 / 2 / 3] hoặc Click</span>
+                    <span class="text-[10px] text-cyan-300 font-semibold">Phím [1 / 2 / 3] hoặc Click</span>
                 </div>
-                <h2 class="cinematic-font text-lg sm:text-xl font-black text-amber-200 mb-2">GIẢI MÃ ẤN KÝ CƠ TU</h2>
-                <p id="quizQuestionText" class="text-sm sm:text-base text-slate-100 leading-relaxed mb-5"></p>
-                <div id="quizOptionsContainer" class="flex flex-col gap-2.5 mb-4"></div>
-                <div id="quizFeedbackText" class="min-h-[20px] text-xs font-bold text-center text-rose-400"></div>
+                <h2 class="cinematic-font text-base font-black text-amber-200 mb-1.5">GIẢI MÃ ẤN KÝ CƠ TU</h2>
+                <p id="quizQuestionText" class="text-xs sm:text-sm text-slate-100 leading-relaxed mb-3.5"></p>
+                <div id="quizOptionsContainer" class="flex flex-col gap-2 mb-3"></div>
+                <div id="quizFeedbackText" class="min-h-[18px] text-[11px] font-bold text-center text-rose-400"></div>
             </div>
         </div>
     </div>

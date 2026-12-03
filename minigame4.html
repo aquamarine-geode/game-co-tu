@@ -537,7 +537,7 @@
 
         function resizeCanvas() {
             const sz = (window.GameSync && window.GameSync.getResponsiveCanvasSize)
-                ? window.GameSync.getResponsiveCanvasSize(window.innerWidth, window.innerHeight, 560)
+                ? window.GameSync.getResponsiveCanvasSize(window.innerWidth, window.innerHeight, 360)
                 : { width: Math.max(320, window.innerWidth || 1280), height: Math.max(240, window.innerHeight || 720) };
             canvas.width = sz.width;
             canvas.height = sz.height;
@@ -2640,8 +2640,8 @@ const MAZE_LAYOUT_RAW = [
         s.phase = 1;
         s.escapePortal = null;
         s.wraiths = [];
-        s.camera.zoom = 1.0;
-        s.camera.targetZoom = 1.0;
+        s.camera.zoom = 1.25;
+        s.camera.targetZoom = 1.25;
         s.camera.angle = 0;
         s.camera.leadX = 0;
         s.camera.leadY = 0;
@@ -2923,8 +2923,8 @@ const MAZE_LAYOUT_RAW = [
             if (MazeAudio && MazeAudio.playStalkerRoar) MazeAudio.playStalkerRoar();
         } catch (e) {}
         s.camera.shake = 30;
-        s.camera.targetZoom = 1.45;
-        s.camera.zoom = 1.25;
+        s.camera.targetZoom = 1.65;
+        s.camera.zoom = 1.35;
 
         // Spawn 2 Void Wraiths (Bóng Ma Hư Không) patrolling escape crossways
         s.wraiths = [
@@ -3182,26 +3182,31 @@ const MAZE_LAYOUT_RAW = [
         if (p.hitInvulnTimer > 0) p.hitInvulnTimer = Math.max(0, p.hitInvulnTimer - dt);
         if (p.hurtFlash > 0) p.hurtFlash = Math.max(0, p.hurtFlash - dt);
 
-        // Companion Spirit ALWAYS leads ahead along the shortest BFS corridor path
-        s.spiritLeadTimer = (s.spiritLeadTimer || 0) - dt;
-        const leadTargetObj = s.coreChamber.fragmentTaken ? s.coreChamber.portal : s.coreChamber.pedestal;
-        if (s.spiritLeadTimer <= 0 || !s.spiritLeadPath || s.spiritLeadPath.length === 0) {
-            s.spiritLeadTimer = 0.35;
-            const pCoord = getGridCoord(p.x, p.y);
-            const tCoord = getGridCoord(leadTargetObj.x, leadTargetObj.y);
-            s.spiritLeadPath = findPathBFS(pCoord.c, pCoord.r, tCoord.c, tCoord.r);
+        // Companion Spirit ONLY auto-leads ahead in Phase 2 (Escape Chase); in Phase 1 use [E] skill
+        if (s.phase === 2) {
+            s.spiritLeadTimer = (s.spiritLeadTimer || 0) - dt;
+            const leadTargetObj = s.coreChamber.fragmentTaken ? s.coreChamber.portal : s.coreChamber.pedestal;
+            if (s.spiritLeadTimer <= 0 || !s.spiritLeadPath || s.spiritLeadPath.length === 0) {
+                s.spiritLeadTimer = 0.35;
+                const pCoord = getGridCoord(p.x, p.y);
+                const tCoord = getGridCoord(leadTargetObj.x, leadTargetObj.y);
+                s.spiritLeadPath = findPathBFS(pCoord.c, pCoord.r, tCoord.c, tCoord.r);
+            }
+            let goalLeadX = leadTargetObj.x;
+            let goalLeadY = leadTargetObj.y;
+            if (s.spiritLeadPath && s.spiritLeadPath.length > 0) {
+                const leadIdx = Math.min(s.spiritLeadPath.length - 1, 2);
+                goalLeadX = s.spiritLeadPath[leadIdx].x;
+                goalLeadY = s.spiritLeadPath[leadIdx].y;
+            }
+            if (!s.spiritLeadPos) s.spiritLeadPos = { x: goalLeadX, y: goalLeadY };
+            const lerpRate = Math.min(1, dt * 6.0);
+            s.spiritLeadPos.x += (goalLeadX - s.spiritLeadPos.x) * lerpRate;
+            s.spiritLeadPos.y += (goalLeadY - s.spiritLeadPos.y) * lerpRate;
+        } else {
+            s.spiritLeadPos = null;
+            s.spiritLeadPath = null;
         }
-        let goalLeadX = leadTargetObj.x;
-        let goalLeadY = leadTargetObj.y;
-        if (s.spiritLeadPath && s.spiritLeadPath.length > 0) {
-            const leadIdx = Math.min(s.spiritLeadPath.length - 1, 2);
-            goalLeadX = s.spiritLeadPath[leadIdx].x;
-            goalLeadY = s.spiritLeadPath[leadIdx].y;
-        }
-        if (!s.spiritLeadPos) s.spiritLeadPos = { x: goalLeadX, y: goalLeadY };
-        const lerpRate = Math.min(1, dt * 6.0);
-        s.spiritLeadPos.x += (goalLeadX - s.spiritLeadPos.x) * lerpRate;
-        s.spiritLeadPos.y += (goalLeadY - s.spiritLeadPos.y) * lerpRate;
 
         // Spirit Guidance Skill ([E]) - boosts luminous floor path breadcrumbs & dispels hallucinations
         if (p.spiritGuideCooldown > 0) p.spiritGuideCooldown -= dt;
@@ -3292,9 +3297,9 @@ const MAZE_LAYOUT_RAW = [
         const hasEternalLantern = !!(window.GameSync && window.GameSync.load()?.inventory?.eternalLantern);
         if (p.lightBuffTimer > 0) {
             p.lightBuffTimer -= dt;
-            p.lightRadius = hasEternalLantern ? 256 : 190;
+            p.lightRadius = hasEternalLantern ? 225 : 165;
         } else {
-            p.lightRadius = hasEternalLantern ? 196 : 145;
+            p.lightRadius = hasEternalLantern ? 172 : 126;
         }
 
         // Is player near safe light (Bait Ember, Core Pedestal, or Firefly)?
@@ -3324,9 +3329,9 @@ const MAZE_LAYOUT_RAW = [
         // Camera follow player with Claustrophobic Horror Zoom & Perspective Tilt
         const canvas = document.getElementById('gameCanvas');
         if (canvas) {
-            // Target Zoom: Phase 1 = 1.0, Phase 2 = 1.45 (Severe tunnel vision & claustrophobia!)
-            s.camera.targetZoom = (s.phase === 2) ? 1.45 : 1.0;
-            if (!s.camera.zoom) s.camera.zoom = 1.0;
+            // Target Zoom: Phase 1 = 1.25, Phase 2 = 1.65 (Narrow FOV & tight tunnel vision!)
+            s.camera.targetZoom = (s.phase === 2) ? 1.65 : 1.25;
+            if (!s.camera.zoom) s.camera.zoom = 1.25;
             s.camera.zoom += (s.camera.targetZoom - s.camera.zoom) * dt * 3.2;
 
             if (s.phase === 2) {
@@ -5293,8 +5298,9 @@ const MAZE_LAYOUT_RAW = [
         ctx.restore(); // Restore player translation
         ctx.restore(); // Restore player stealthAlpha
 
-        // 12.1 COMPANION LIGHT SPIRIT (TINH LINH LUÔN ĐI TRƯỚC DẪN ĐƯỜNG!)
+        // 12.1 COMPANION LIGHT SPIRIT (CHỈ TỰ ĐỘNG DẪN ĐƯỜNG TRONG PHASE 2; PHASE 1 DÙNG PHÍM [E])
         let spX, spY;
+        const isSpiritGuiding = (p.spiritGuideTimer > 0 && s.spiritGuidePath && s.spiritGuidePath.length > 0) || (s.phase === 2 && !!s.spiritLeadPos);
         if (p.spiritGuideTimer > 0 && s.spiritGuidePath && s.spiritGuidePath.length > 0) {
             // Boosted [E] path: darts quickly ahead & highlights all 14 upcoming corridor nodes
             const guideNorm = (1.0 - p.spiritGuideTimer / 4.0);
@@ -5325,8 +5331,8 @@ const MAZE_LAYOUT_RAW = [
                     ctx.stroke();
                 }
             }
-        } else if (s.spiritLeadPos) {
-            // Always flies ahead of An' Khin toward the active objective along shortest corridor path!
+        } else if (s.phase === 2 && s.spiritLeadPos) {
+            // In Phase 2 escape chase: flies ahead of An' Khin toward the exit portal along shortest corridor path!
             spX = s.spiritLeadPos.x + Math.sin(s.gameTime * 4.2) * 7;
             spY = s.spiritLeadPos.y - 8 + Math.cos(s.gameTime * 5.0) * 6;
 
@@ -5341,7 +5347,7 @@ const MAZE_LAYOUT_RAW = [
             ctx.stroke();
             ctx.restore();
         } else {
-            spX = p.x + 36;
+            spX = p.x + 28;
             spY = p.y - 16 + Math.sin(s.gameTime * 4) * 5;
         }
 
@@ -5354,12 +5360,14 @@ const MAZE_LAYOUT_RAW = [
             ctx.arc(spX, spY, 6, 0, Math.PI * 2);
             ctx.fill();
         }
-        ctx.save();
-        ctx.font = 'bold 9.5px sans-serif';
-        ctx.fillStyle = (p.spiritGuideTimer > 0) ? '#fef08a' : '#a5f3fc';
-        ctx.textAlign = 'center';
-        ctx.fillText('✨ DẪN ĐƯỜNG', spX, spY - 18);
-        ctx.restore();
+        if (isSpiritGuiding) {
+            ctx.save();
+            ctx.font = 'bold 9.5px sans-serif';
+            ctx.fillStyle = (p.spiritGuideTimer > 0) ? '#fef08a' : '#a5f3fc';
+            ctx.textAlign = 'center';
+            ctx.fillText('✨ DẪN ĐƯỜNG', spX, spY - 18);
+            ctx.restore();
+        }
 
         ctx.restore(); // Restore world translation
 
@@ -5392,10 +5400,10 @@ const MAZE_LAYOUT_RAW = [
         const lightCenterX = (screenCharX + screenSpiritX) * 0.5;
         const lightCenterY = (screenCharY + screenSpiritY) * 0.5;
 
-        // Lantern Flickering Modulator & Deeper Pitch-Dark Temple Radius
+        // Lantern Flickering Modulator & Tighter Dark Temple Radius
         const flickerMod = (s.lantern && s.lantern.isFlickering) ? s.lantern.flickerIntensity : 1.0;
-        const baseRadius = (s.phase === 2) ? 122 : 155;
-        const lightRadius = (baseRadius + (p.sanity / 100) * 34) * flickerMod * camZoom;
+        const baseRadius = (s.phase === 2) ? 105 : 132;
+        const lightRadius = (baseRadius + (p.sanity / 100) * 28) * flickerMod * camZoom;
         const pGrad = lCtx.createRadialGradient(
             lightCenterX, lightCenterY, 0,
             lightCenterX, lightCenterY, lightRadius
@@ -5412,11 +5420,11 @@ const MAZE_LAYOUT_RAW = [
 
         // B. NGỌN LỬA CŨNG CÓ THỂ SÁNG (Mồi lửa / đuốc thả chiếu sáng 180px!)
         for (let emb of s.droppedEmbers) {
-            const embScrX = w / 2 + (emb.x - camX) + shakeX;
-            const embScrY = h / 2 + (emb.y - camY) + shakeY;
+            const embScrX = w / 2 + (emb.x - camX) * camZoom + shakeX;
+            const embScrY = h / 2 + (emb.y - camY) * camZoom + shakeY;
             if (embScrX >= -250 && embScrX <= w + 250 && embScrY >= -250 && embScrY <= h + 250) {
                 const flameFlicker = Math.sin(s.gameTime * 14 + emb.x) * 8;
-                const flameRadius = (emb.lightRadius || 175) + flameFlicker;
+                const flameRadius = ((emb.lightRadius || 175) + flameFlicker) * camZoom;
                 const fGrad = lCtx.createRadialGradient(
                     embScrX, embScrY, 5,
                     embScrX, embScrY, flameRadius
@@ -5435,10 +5443,10 @@ const MAZE_LAYOUT_RAW = [
 
         // C. BIOLUMINESCENT MUSHROOMS & FIREFLIES CAST SOFT AMBIENT LIGHT
         for (let m of s.mushrooms) {
-            const mScrX = w / 2 + (m.x - camX) + shakeX;
-            const mScrY = h / 2 + (m.y - camY) + shakeY;
+            const mScrX = w / 2 + (m.x - camX) * camZoom + shakeX;
+            const mScrY = h / 2 + (m.y - camY) * camZoom + shakeY;
             if (mScrX >= -80 && mScrX <= w + 80 && mScrY >= -80 && mScrY <= h + 80) {
-                const mRad = 52 + Math.sin(s.gameTime * 2 + m.x) * 6;
+                const mRad = (52 + Math.sin(s.gameTime * 2 + m.x) * 6) * camZoom;
                 const mLight = lCtx.createRadialGradient(mScrX, mScrY, 2, mScrX, mScrY, mRad);
                 mLight.addColorStop(0, 'rgba(0, 0, 0, 0.65)');
                 mLight.addColorStop(0.5, 'rgba(0, 0, 0, 0.35)');
@@ -5452,10 +5460,10 @@ const MAZE_LAYOUT_RAW = [
 
         for (let ff of s.fireflies) {
             if (!ff.active) continue;
-            const ffScrX = w / 2 + (ff.x - camX) + shakeX;
-            const ffScrY = h / 2 + (ff.y - camY) + shakeY;
+            const ffScrX = w / 2 + (ff.x - camX) * camZoom + shakeX;
+            const ffScrY = h / 2 + (ff.y - camY) * camZoom + shakeY;
             if (ffScrX >= -120 && ffScrX <= w + 120 && ffScrY >= -120 && ffScrY <= h + 120) {
-                const ffRad = 95 + Math.sin(s.gameTime * 3 + ff.x) * 10;
+                const ffRad = (95 + Math.sin(s.gameTime * 3 + ff.x) * 10) * camZoom;
                 const ffLight = lCtx.createRadialGradient(ffScrX, ffScrY, 2, ffScrX, ffScrY, ffRad);
                 ffLight.addColorStop(0, 'rgba(0, 0, 0, 0.95)');
                 ffLight.addColorStop(0.4, 'rgba(0, 0, 0, 0.65)');
@@ -5469,9 +5477,9 @@ const MAZE_LAYOUT_RAW = [
 
         // D. EXIT PORTAL ILLUMINATION (When activated)
         if (s.coreChamber.portal.openAnim > 0) {
-            const pScrX = w / 2 + (s.coreChamber.portal.x - camX) + shakeX;
-            const pScrY = h / 2 + (s.coreChamber.portal.y - camY) + shakeY;
-            const portRad = 90 * s.coreChamber.portal.openAnim;
+            const pScrX = w / 2 + (s.coreChamber.portal.x - camX) * camZoom + shakeX;
+            const pScrY = h / 2 + (s.coreChamber.portal.y - camY) * camZoom + shakeY;
+            const portRad = (90 * s.coreChamber.portal.openAnim) * camZoom;
             const portGrad = lCtx.createRadialGradient(pScrX, pScrY, 2, pScrX, pScrY, portRad);
             portGrad.addColorStop(0, 'rgba(0, 0, 0, 1.0)');
             portGrad.addColorStop(0.5, 'rgba(0, 0, 0, 0.75)');
