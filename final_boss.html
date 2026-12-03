@@ -6762,7 +6762,8 @@
                 },
 
                 getTransform(viewW = Game.width, viewH = Game.height) {
-                    const scale = Math.min(viewW / 1280, viewH / 720) * 0.88;
+                    const mobBoost = (window.GameSync && window.GameSync.isMobileMode && window.GameSync.isMobileMode()) ? 1.18 : 1.0;
+                    const scale = Math.min(viewW / 1280, viewH / 720) * 0.88 * mobBoost;
                     const cx = this.camX || this.ARENA_CX;
                     const cy = this.camY || this.ARENA_CY;
                     const offsetX = viewW * 0.5 - cx * scale;

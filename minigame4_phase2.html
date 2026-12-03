@@ -92,7 +92,7 @@
     <div id="hitOverlay"></div>
 
     <!-- HUD OVERLAY -->
-    <div class="absolute inset-0 pointer-events-none p-3 sm:p-5 flex flex-col justify-between z-20">
+    <div id="mg4P2HudLayer" class="absolute inset-0 pointer-events-none p-3 sm:p-5 flex flex-col justify-between z-20">
         
         <!-- TOP HUD: BARS & METRICS -->
         <div class="flex flex-wrap items-center justify-between gap-3 pointer-events-auto">
@@ -2754,8 +2754,11 @@
         function resize() {
             const canvas = document.getElementById('gameCanvas');
             if (canvas) {
-                canvas.width = window.innerWidth;
-                canvas.height = window.innerHeight;
+                const sz = (window.GameSync && window.GameSync.getResponsiveCanvasSize)
+                    ? window.GameSync.getResponsiveCanvasSize(window.innerWidth, window.innerHeight, 560)
+                    : { width: window.innerWidth, height: window.innerHeight };
+                canvas.width = sz.width;
+                canvas.height = sz.height;
             }
         }
         window.addEventListener('resize', resize);

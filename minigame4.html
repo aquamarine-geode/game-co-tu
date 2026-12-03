@@ -536,13 +536,16 @@
         const ctx = canvas.getContext('2d');
 
         function resizeCanvas() {
-            canvas.width = Math.max(320, window.innerWidth || 1280);
-            canvas.height = Math.max(240, window.innerHeight || 720);
+            const sz = (window.GameSync && window.GameSync.getResponsiveCanvasSize)
+                ? window.GameSync.getResponsiveCanvasSize(window.innerWidth, window.innerHeight, 560)
+                : { width: Math.max(320, window.innerWidth || 1280), height: Math.max(240, window.innerHeight || 720) };
+            canvas.width = sz.width;
+            canvas.height = sz.height;
             if (typeof ctx !== 'undefined' && ctx) {
                 ctx.imageSmoothingEnabled = true;
                 ctx.imageSmoothingQuality = 'high';
             }
-}
+        }
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
@@ -2397,8 +2400,11 @@ const MAZE_LAYOUT_RAW = [
             const c = document.getElementById('mg4CutsceneCanvas');
             if (!c) return;
             const rect = c.parentElement ? c.parentElement.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
-            const cw = Math.max(320, Math.floor(rect.width));
-            const ch = Math.max(240, Math.floor(rect.height));
+            const sz = (window.GameSync && window.GameSync.getResponsiveCanvasSize)
+                ? window.GameSync.getResponsiveCanvasSize(rect.width, rect.height)
+                : { width: Math.max(320, Math.floor(rect.width)), height: Math.max(240, Math.floor(rect.height)) };
+            const cw = sz.width;
+            const ch = sz.height;
             if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
             const g = c.getContext('2d');
             const t = (performance.now() - this.startTime) * 0.001;

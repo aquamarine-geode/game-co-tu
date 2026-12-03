@@ -410,7 +410,7 @@
     </div>
 
     <!-- METROIDVANIA ESCAPE ACTION BUTTONS -->
-    <div class="fixed bottom-4 right-4 z-40 flex items-center gap-2.5 sm:gap-3 select-none">
+    <div id="mg1ActionButtons" class="fixed bottom-4 right-4 z-40 flex items-center gap-2.5 sm:gap-3 select-none">
         <button id="btnParryAction" type="button"
             class="px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl border border-purple-400/80 bg-gradient-to-r from-purple-700/60 to-pink-700/60 text-purple-100 hover:border-purple-300 hover:brightness-110 active:scale-95 transition cursor-pointer touch-none shadow-[0_0_18px_rgba(192,132,252,0.45)] flex items-center gap-2">
             <span class="w-6 h-6 rounded-md bg-purple-500 text-slate-950 font-bold text-xs flex items-center justify-center shrink-0">F</span>
@@ -457,13 +457,16 @@
         const ctx = canvas.getContext('2d');
 
         function resizeCanvas() {
-            canvas.width = Math.max(320, window.innerWidth || 1280);
-            canvas.height = Math.max(240, window.innerHeight || 720);
+            const sz = (window.GameSync && window.GameSync.getResponsiveCanvasSize)
+                ? window.GameSync.getResponsiveCanvasSize(window.innerWidth, window.innerHeight, 560)
+                : { width: Math.max(320, window.innerWidth || 1280), height: Math.max(240, window.innerHeight || 720) };
+            canvas.width = sz.width;
+            canvas.height = sz.height;
             if (typeof ctx !== 'undefined' && ctx) {
                 ctx.imageSmoothingEnabled = true;
                 ctx.imageSmoothingQuality = 'high';
             }
-}
+        }
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
@@ -6216,8 +6219,11 @@
             renderFrame() {
                 const cv = document.getElementById('mg1IntroCutsceneCanvas');
                 if (!cv) return;
-                const cw = window.innerWidth || 1280;
-                const ch = window.innerHeight || 720;
+                const sz = (window.GameSync && window.GameSync.getResponsiveCanvasSize)
+                    ? window.GameSync.getResponsiveCanvasSize(window.innerWidth, window.innerHeight)
+                    : { width: window.innerWidth || 1280, height: window.innerHeight || 720 };
+                const cw = sz.width;
+                const ch = sz.height;
                 if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
                 const c = cv.getContext('2d');
                 if (!c) return;

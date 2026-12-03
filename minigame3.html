@@ -527,8 +527,11 @@
         const ctx = canvas.getContext('2d');
 
         function resizeCanvas() {
-            canvas.width = Math.max(320, window.innerWidth || 1280);
-            canvas.height = Math.max(240, window.innerHeight || 720);
+            const sz = (window.GameSync && window.GameSync.getResponsiveCanvasSize)
+                ? window.GameSync.getResponsiveCanvasSize(window.innerWidth, window.innerHeight, 560)
+                : { width: Math.max(320, window.innerWidth || 1280), height: Math.max(240, window.innerHeight || 720) };
+            canvas.width = sz.width;
+            canvas.height = sz.height;
             if (typeof ctx !== 'undefined' && ctx) {
                 ctx.imageSmoothingEnabled = true;
                 ctx.imageSmoothingQuality = 'high';
@@ -1165,8 +1168,11 @@
             const c = document.getElementById('mg3CutsceneCanvas');
             if (!c) return;
             const rect = c.parentElement ? c.parentElement.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
-            const cw = Math.max(320, Math.floor(rect.width));
-            const ch = Math.max(240, Math.floor(rect.height));
+            const sz = (window.GameSync && window.GameSync.getResponsiveCanvasSize)
+                ? window.GameSync.getResponsiveCanvasSize(rect.width, rect.height)
+                : { width: Math.max(320, Math.floor(rect.width)), height: Math.max(240, Math.floor(rect.height)) };
+            const cw = sz.width;
+            const ch = sz.height;
             if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
             const bctx = c.getContext('2d');
             const nowMs = performance.now();
@@ -4999,17 +5005,26 @@
         };
 
         // =========================================================================
-        // EVENT LISTENERS FOR PILLAR DEFENSE (FLAWLESS MOUSE & KEYS)
+        // EVENT LISTENERS FOR PILLAR DEFENSE (FLAWLESS MOUSE, TOUCH & KEYS)
         // =========================================================================
-        window.addEventListener('mousemove', (e) => {
-            if (!PillarDefense.active) return;
+        let activePillarFirePid = null;
+
+        function isPillarUiTarget(target) {
+            if (!target || !target.closest) return false;
+            return !!target.closest(
+                '#pillarDefenseHUD, #cotuMobileGamepad, #codexFloatingWrapper, #cotuCloudModal, #codexModal, #mgGuideModal, #pillarTutorialModal, #pillarGameOverModal, #pillarVictoryModal, #mg3NightCultureModal, #mg3IntroCutsceneOverlay, button, a, input, select'
+            );
+        }
+
+        function syncPillarAimFromClient(clientX, clientY) {
             const canvas = document.getElementById('gameCanvas');
             if (!canvas) return;
             const rect = canvas.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
             const scaleX = canvas.width / rect.width;
             const scaleY = canvas.height / rect.height;
-            const sx = (e.clientX - rect.left) * scaleX;
-            const sy = (e.clientY - rect.top) * scaleY;
+            const sx = (clientX - rect.left) * scaleX;
+            const sy = (clientY - rect.top) * scaleY;
             PillarDefense.mouseScreenX = sx;
             PillarDefense.mouseScreenY = sy;
             const camFocusX = PillarDefense.camera ? PillarDefense.camera.x : PillarDefense.player.x;
@@ -5017,27 +5032,56 @@
             PillarDefense.mouseWorldX = sx - canvas.width / 2 + camFocusX;
             PillarDefense.mouseWorldY = sy - canvas.height / 2 + camFocusY;
             PillarDefense.mouseActive = true;
+            if (PillarDefense.player) {
+                PillarDefense.player.aimAngle = Math.atan2(
+                    PillarDefense.mouseWorldY - PillarDefense.player.y,
+                    PillarDefense.mouseWorldX - PillarDefense.player.x
+                );
+            }
+        }
+
+        window.addEventListener('pointermove', (e) => {
+            if (!PillarDefense.active) return;
+            if (e.pointerType === 'mouse') {
+                syncPillarAimFromClient(e.clientX, e.clientY);
+            } else if (activePillarFirePid !== null && e.pointerId === activePillarFirePid) {
+                syncPillarAimFromClient(e.clientX, e.clientY);
+            }
         });
 
         window.addEventListener('pointerdown', (e) => {
-            if (!PillarDefense.active || PillarDefense.isPaused || PillarDefense.gameOver || PillarDefense.victory) return;
-            if (e.target && e.target.closest && e.target.closest('#pillarDefenseHUD, #pillarTutorialModal, #pillarGameOverModal, #pillarVictoryModal')) return;
-            if (e.button === 0) {
-                if (PillarDefense.phase === 'prep') {
-                    deployPillarTrapAt(PillarDefense.mouseWorldX, PillarDefense.mouseWorldY);
-                } else {
-                    PillarDefense.player.isFiringContinuous = true;
-                    handlePillarAttack();
-                }
-            } else if (e.button === 2) {
+            if (!PillarDefense.active || PillarDefense.isPaused || PillarDefense.gameOver || PillarDefense.victory || PillarDefense._nightQuizOpen) return;
+            if (window.CulturalCodexUI && typeof window.CulturalCodexUI.isOpen === 'function' && window.CulturalCodexUI.isOpen()) return;
+            if (isPillarUiTarget(e.target)) return;
+            if (e.button === 2) {
                 e.preventDefault();
+                syncPillarAimFromClient(e.clientX, e.clientY);
                 togglePillarWeapon();
+                return;
+            }
+            syncPillarAimFromClient(e.clientX, e.clientY);
+            if (PillarDefense.phase === 'prep') {
+                deployPillarTrapAt(PillarDefense.mouseWorldX, PillarDefense.mouseWorldY);
+            } else {
+                activePillarFirePid = e.pointerId;
+                PillarDefense.player.isFiringContinuous = true;
+                handlePillarAttack();
             }
         });
 
         window.addEventListener('pointerup', (e) => {
-            if (PillarDefense.active) {
+            if (activePillarFirePid === e.pointerId) {
+                activePillarFirePid = null;
+                if (PillarDefense.active) PillarDefense.player.isFiringContinuous = false;
+            } else if (e.pointerType === 'mouse' && PillarDefense.active) {
                 PillarDefense.player.isFiringContinuous = false;
+            }
+        });
+
+        window.addEventListener('pointercancel', (e) => {
+            if (activePillarFirePid === e.pointerId) {
+                activePillarFirePid = null;
+                if (PillarDefense.active) PillarDefense.player.isFiringContinuous = false;
             }
         });
 

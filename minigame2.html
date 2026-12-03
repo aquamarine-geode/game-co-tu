@@ -577,8 +577,11 @@
         const ctx = canvas.getContext('2d');
 
         function resizeCanvas() {
-            canvas.width = Math.max(320, window.innerWidth || 1280);
-            canvas.height = Math.max(240, window.innerHeight || 720);
+            const sz = (window.GameSync && window.GameSync.getResponsiveCanvasSize)
+                ? window.GameSync.getResponsiveCanvasSize(window.innerWidth, window.innerHeight, 560)
+                : { width: Math.max(320, window.innerWidth || 1280), height: Math.max(240, window.innerHeight || 720) };
+            canvas.width = sz.width;
+            canvas.height = sz.height;
             if (typeof ctx !== 'undefined' && ctx) {
                 ctx.imageSmoothingEnabled = true;
                 ctx.imageSmoothingQuality = 'high';
@@ -1673,6 +1676,8 @@
                 const canvas = document.getElementById('gameCanvas');
                 const h = canvas ? canvas.height : 720;
                 const w = canvas ? canvas.width : 1280;
+                s.raft.x = Math.round(w / 2);
+                s.raft.y = Math.round(h * 0.62);
 
                 for (let y = -100; y <= h + 150; y += 45) {
                     s.leftCliffSegments.push({
@@ -4582,23 +4587,47 @@
             // =========================================================================
             // INPUT LISTENERS FOR RAFT ESCORT
             // =========================================================================
-            window.addEventListener('mousemove', (e) => {
+            let activeRaftFirePid = null;
+
+            function isRaftUiTarget(target) {
+                if (!target || !target.closest) return false;
+                return !!target.closest(
+                    'button, a, input, select, textarea, #cotuMobileGamepad, #codexFloatingWrapper, #cotuCloudModal, #mgGuideModal, #codexModal, #escapeTutorialModal, #raftTutorialModal, #raftRepairQuizModal, #raftGameOverModal, #raftVictoryModal'
+                );
+            }
+
+            function syncRaftAimFromClient(clientX, clientY) {
                 const canvas = document.getElementById('gameCanvas');
                 if (!canvas) return;
                 const rect = canvas.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
                 const scaleX = canvas.width / rect.width;
                 const scaleY = canvas.height / rect.height;
-                const sx = (e.clientX - rect.left) * scaleX;
-                const sy = (e.clientY - rect.top) * scaleY;
+                const sx = (clientX - rect.left) * scaleX;
+                const sy = (clientY - rect.top) * scaleY;
                 RaftEscort.mouseScreenX = sx;
                 RaftEscort.mouseScreenY = sy;
                 RaftEscort.mouseActive = true;
+                if (RaftEscort.active && RaftEscort.raft && RaftEscort.player) {
+                    const px = RaftEscort.raft.x + RaftEscort.player.relX;
+                    const py = RaftEscort.raft.y + RaftEscort.player.relY;
+                    RaftEscort.player.aimAngle = Math.atan2(sy - py, sx - px);
+                    RaftEscort.player.facingLeft = Math.cos(RaftEscort.player.aimAngle) < 0;
+                }
                 if (window.PillarDefense) {
                     window.PillarDefense.mouseScreenX = sx;
                     window.PillarDefense.mouseScreenY = sy;
                     window.PillarDefense.mouseWorldX = sx + (window.camera ? window.camera.x : 0);
                     window.PillarDefense.mouseWorldY = sy + (window.camera ? window.camera.y : 0);
                     window.PillarDefense.mouseActive = true;
+                }
+            }
+
+            window.addEventListener('pointermove', (e) => {
+                if (e.pointerType === 'mouse') {
+                    syncRaftAimFromClient(e.clientX, e.clientY);
+                } else if (activeRaftFirePid !== null && e.pointerId === activeRaftFirePid) {
+                    syncRaftAimFromClient(e.clientX, e.clientY);
                 }
             });
 
@@ -4670,18 +4699,34 @@
 
     window.addEventListener('pointerdown', (e) => {
         if (!RaftEscort.active || RaftEscort.isPaused || RaftEscort.gameOver || RaftEscort.victory || RaftEscort._repairModalOpen) return;
-        if (e.target && (e.target.closest('button') || e.target.closest('#escapeTutorialModal') || e.target.closest('#raftTutorialModal') || e.target.closest('#raftRepairQuizModal'))) return;
+        if (window.CulturalCodexUI && typeof window.CulturalCodexUI.isOpen === 'function' && window.CulturalCodexUI.isOpen()) return;
+        if (isRaftUiTarget(e.target)) return;
         if (e.button === 2) {
             e.preventDefault();
+            syncRaftAimFromClient(e.clientX, e.clientY);
             triggerRaftSpiritWave();
             return;
         }
+        activeRaftFirePid = e.pointerId;
+        syncRaftAimFromClient(e.clientX, e.clientY);
         RaftEscort.mouseDown = true;
         handleRaftAttack();
     });
 
-    window.addEventListener('pointerup', () => {
-        if (RaftEscort) RaftEscort.mouseDown = false;
+    window.addEventListener('pointerup', (e) => {
+        if (activeRaftFirePid === e.pointerId) {
+            activeRaftFirePid = null;
+            if (RaftEscort) RaftEscort.mouseDown = false;
+        } else if (e.pointerType === 'mouse' && RaftEscort) {
+            RaftEscort.mouseDown = false;
+        }
+    });
+
+    window.addEventListener('pointercancel', (e) => {
+        if (activeRaftFirePid === e.pointerId) {
+            activeRaftFirePid = null;
+            if (RaftEscort) RaftEscort.mouseDown = false;
+        }
     });
 
     window.steerRaft = function(dir) {
@@ -5070,8 +5115,11 @@
             renderFrame() {
                 const cv = document.getElementById('mg2IntroCutsceneCanvas');
                 if (!cv) return;
-                const cw = window.innerWidth || 1280;
-                const ch = window.innerHeight || 720;
+                const sz = (window.GameSync && window.GameSync.getResponsiveCanvasSize)
+                    ? window.GameSync.getResponsiveCanvasSize(window.innerWidth, window.innerHeight)
+                    : { width: window.innerWidth || 1280, height: window.innerHeight || 720 };
+                const cw = sz.width;
+                const ch = sz.height;
                 if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
                 const c = cv.getContext('2d');
                 if (!c) return;
